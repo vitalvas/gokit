@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.46.0](https://github.com/vitalvas/gokit/compare/v0.45.0...v0.46.0) (2026-12-10)
+
+
+### Features
+
+* **xjwt:** add OIDC hash for ML-DSA algorithms ([f1e92bb](https://github.com/vitalvas/gokit/commit/f1e92bbe48c3b5c183cde23834841caaa959a157))
+
 ## [0.45.0](https://github.com/vitalvas/gokit/compare/v0.44.0...v0.45.0) (2026-11-11)
 
 
