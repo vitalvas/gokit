@@ -29,7 +29,8 @@
 // # OpenID Connect helpers
 //
 // AccessTokenHash, CodeHash, and StateHash compute the OIDC at_hash/c_hash/s_hash
-// claims (and VerifyAccessTokenHash/VerifyCodeHash check them). MapClaims exposes
+// claims (and VerifyAccessTokenHash/VerifyCodeHash check them) for every signing
+// algorithm, including ML-DSA (44: SHA-256, 65: SHA-384, 87: SHA-512). MapClaims exposes
 // typed accessors for OIDC/OAuth2 claims: String, Bool, Int64, StringSlice,
 // Scopes (space-delimited "scope"), AuthTime, and named accessors such as Email,
 // Nonce, and AuthorizedParty.

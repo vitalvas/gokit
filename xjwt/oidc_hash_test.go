@@ -34,11 +34,14 @@ func TestHalfHashPerAlg(t *testing.T) {
 	// The digest length tracks the alg's hash: SHA-256 -> 32-byte digest ->
 	// 16-byte half -> 22 base64url chars; SHA-512 -> 32-byte half -> 43 chars.
 	cases := map[string]int{
-		RS256:  22, // SHA-256 half = 16 bytes
-		ES384:  32, // SHA-384 half = 24 bytes -> 32 chars
-		ES512:  43, // SHA-512 half = 32 bytes -> 43 chars
-		EdDSA:  43, // SHA-512
-		ES256K: 22,
+		RS256:   22, // SHA-256 half = 16 bytes
+		ES384:   32, // SHA-384 half = 24 bytes -> 32 chars
+		ES512:   43, // SHA-512 half = 32 bytes -> 43 chars
+		EdDSA:   43, // SHA-512
+		ES256K:  22,
+		MLDSA44: 22, // SHA-256
+		MLDSA65: 32, // SHA-384
+		MLDSA87: 43, // SHA-512
 	}
 
 	for alg, wantLen := range cases {

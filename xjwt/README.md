@@ -130,7 +130,14 @@ token, err := xjwt.Sign(xjwt.ES256, "key-1", claims, kmsKey)
 key, jwk, err := xjwt.GenerateKey(xjwt.MLDSA65, "pq-1") // *mldsa.PrivateKey + AKP JWK
 token, err := xjwt.Sign(xjwt.MLDSA65, "pq-1", claims, key)
 // Publish jwk.PublicJWK() (kty "AKP") in your JWKS; verify as usual.
+
+// OIDC hash claims work for ML-DSA ID tokens too.
+atHash, err := xjwt.AccessTokenHash(xjwt.MLDSA65, accessToken)
 ```
+
+ML-DSA has no OIDC-defined hash for `at_hash`/`c_hash`/`s_hash`; xjwt maps each
+parameter set to the SHA-2 of its NIST security category: ML-DSA-44 uses
+SHA-256, ML-DSA-65 uses SHA-384, ML-DSA-87 uses SHA-512.
 
 ### Load keys from PEM
 

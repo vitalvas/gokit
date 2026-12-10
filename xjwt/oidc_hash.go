@@ -10,7 +10,7 @@ import (
 // hashForTokenAlg returns the hash function paired with a JWS signing algorithm,
 // used for the OIDC at_hash/c_hash/s_hash computations (the hash whose output
 // size matches the alg, e.g. ES512 -> SHA-512). EdDSA (Ed25519) uses SHA-512 per
-// OIDC guidance; ES256K uses SHA-256.
+// OIDC guidance; ES256K uses SHA-256; ML-DSA-44/65/87 use SHA-256/384/512.
 func hashForTokenAlg(alg string) (crypto.Hash, error) {
 	info, ok := algRegistry[alg]
 	if !ok {
@@ -21,13 +21,17 @@ func hashForTokenAlg(alg string) (crypto.Hash, error) {
 		return info.hash, nil
 	}
 
-	// Algorithms with no pre-hash in the registry (EdDSA, ES256K) still have a
-	// defined hash for the OIDC *_hash claims.
+	// Algorithms with no pre-hash in the registry (EdDSA, ES256K, ML-DSA) still
+	// need a hash for the OIDC *_hash claims. ML-DSA has no OIDC-defined hash;
+	// each parameter set maps to the SHA-2 matching its NIST security category
+	// (44: cat 2, 65: cat 3, 87: cat 5).
 	switch alg {
-	case EdDSA:
+	case EdDSA, MLDSA87:
 		return crypto.SHA512, nil
-	case ES256K:
+	case ES256K, MLDSA44:
 		return crypto.SHA256, nil
+	case MLDSA65:
+		return crypto.SHA384, nil
 	default:
 		return 0, fmt.Errorf("xjwt: no OIDC hash defined for algorithm %q", alg)
 	}
