@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.47.0](https://github.com/vitalvas/gokit/compare/v0.46.0...v0.47.0) (2026-12-12)
+
+
+### Features
+
+* **prometheus:** add zero-dependency prometheus client package ([fbd68ef](https://github.com/vitalvas/gokit/commit/fbd68efe2218c192894986cdf9ba834a923f6157))
+
 ## [0.46.0](https://github.com/vitalvas/gokit/compare/v0.45.0...v0.46.0) (2026-12-10)
 
 
