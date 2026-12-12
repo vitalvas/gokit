@@ -45,6 +45,7 @@ The following libraries will be released in v1.0.0:
 - **jsonrpc2** - JSON-RPC 2.0 server dispatcher, client, and bidirectional Conn with batch and notification handling
 - **markov** - Markov chain text generator with thread-safe operations
 - **otp** - HOTP/TOTP/OCRA one-time passwords (RFC 4226/6238/6287) with secret generation, skew-tolerant verification, and otpauth URIs
+- **prometheus** - Zero-dependency, panic-free subset of client_golang: counters, gauges, histograms, summaries, vecs, custom collectors with timestamps, Go runtime collector, and text-exposition HTTP handler
 - **radixtree** - Generic concurrent-safe radix tree with zero-allocation lookups, prefix search, and longest prefix matching
 - **secp256k1** - secp256k1 curve with ECDSA (raw/DER/ES256K), Schnorr (BIP-340), public-key recovery, ECDH, and PEM/DER keys, with fixed-width secret arithmetic
 - **shamir** - Shamir's Secret Sharing with GF(2^8) and prime field options, share verification, and chunked large secret support
