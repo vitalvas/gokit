@@ -2,21 +2,11 @@ package xflags
 
 import "context"
 
-// BindCommand builds a standalone command whose options come from a freshly
-// allocated *T, binds that struct's tags, and attaches run as the command's
-// handler. The command has no parent until attached with AddCommand, so it can
-// be constructed in its own package and wired into a tree elsewhere. Execute
-// calls run with its context, the command, the populated *T, and the command's
-// trailing positional arguments when the command is selected.
-//
-// The run handler takes the context first, then the command, mirroring the
-// untyped SetRun handler (func(ctx context.Context, cmd *Command, args []string)
-// error) with the typed config inserted. A command with no bound config uses
-// NewCommand plus SetRun instead.
-//
-// The command owns its config: the returned *T is the same pointer passed to
-// run, so a handler can live in its own function with no shared state. The
-// returned *Command accepts further subcommands. T must be a struct type.
+// BindCommand builds a command whose options are the tagged fields of a new *T,
+// which must be a struct. The returned *T is the pointer that run receives,
+// along with the command's trailing positional arguments. The command has no
+// parent until attached with AddCommand. Without a config, use NewCommand and
+// SetRun instead.
 func BindCommand[T any](name, short string, run func(ctx context.Context, cmd *Command, cfg *T, args []string) error) (*T, *Command, error) {
 	cfg := new(T)
 	cmd := NewCommand(name, short)
@@ -29,11 +19,8 @@ func BindCommand[T any](name, short string, run func(ctx context.Context, cmd *C
 	return cfg, cmd, nil
 }
 
-// BindRoot binds a freshly allocated *T to the parser's root command and
-// attaches run as the root handler, invoked by Execute when no subcommand is
-// selected. The run handler takes the context first, then the command, like
-// BindCommand. It is the typed counterpart of AddOptions plus SetRun on the
-// root. T must be a struct type.
+// BindRoot is BindCommand for the parser's root command. Execute calls run when
+// no subcommand is selected.
 func BindRoot[T any](p *Parser, run func(ctx context.Context, cmd *Command, cfg *T, args []string) error) (*T, error) {
 	cfg := new(T)
 	if err := p.AddOptions(cfg); err != nil {

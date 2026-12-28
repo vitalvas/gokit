@@ -10,6 +10,7 @@ A generic Adaptive Replacement Cache (ARC) in Go with TTL, byte-size tracking, e
 - **TTL support**: Per-entry and default time-to-live
 - **Byte-size tracking**: Optional memory-aware eviction via custom size function
 - **Eviction callback**: Notified when entries are evicted, deleted, or expired
+- **Load merging**: `GetOrLoad` runs one load per missing key, however many callers wait for it
 - **Configurable cleanup**: Optional background goroutine for expired entry removal
 - **Thread-safe**: All operations protected by mutex
 - **O(1) operations**: Hash map lookups + doubly linked list operations
@@ -151,6 +152,30 @@ if ok {
 - Items in T1 are promoted to T2 on access (recency -> frequency)
 - Items in T2 are moved to the front (most recently used)
 - Expired items are lazily removed and return `false`
+
+### GetOrLoad
+
+Return the cached value, or run a load function on a miss. Concurrent misses for the same key share one load.
+
+```go
+user, err := cache.GetOrLoad(ctx, id, func(ctx context.Context) (User, time.Duration, error) {
+    user, err := fetchUser(ctx, id)
+    return user, time.Hour, err
+})
+```
+
+**Behavior:**
+
+- The load runs with the context of the caller that started it. It doesn't hold the cache lock or block other keys
+- A zero or positive TTL behaves as in `Set`; a negative TTL returns the value without storing it
+- Current waiters receive the same error as the loading caller; the cache never stores errors
+- A waiter whose context ends returns `ctx.Err()` at once, and the load continues
+- If the load panics, or fails after its caller's context ended, a remaining waiter runs the load again
+
+**Notes:**
+
+- The loaded value replaces whatever you `Set` or `Delete` for that key during the load. If you delete a key after a database write, a load already in progress can store the older value again
+- Don't call `GetOrLoad` for the same key inside its own load function, because it waits for itself
 
 ### Delete
 

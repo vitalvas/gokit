@@ -5,12 +5,9 @@ package xstd
 type BoundKind int
 
 const (
-	// BoundUnbounded is an infinite endpoint (Rust Bound::Unbounded).
 	BoundUnbounded BoundKind = 0
-	// BoundIncluded includes the endpoint value (Rust Bound::Included).
-	BoundIncluded BoundKind = 1
-	// BoundExcluded excludes the endpoint value (Rust Bound::Excluded).
-	BoundExcluded BoundKind = 2
+	BoundIncluded  BoundKind = 1
+	BoundExcluded  BoundKind = 2
 )
 
 // Bound is one endpoint of a range query, mirroring Rust's Bound<T>. The Value

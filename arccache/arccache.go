@@ -61,6 +61,10 @@ type ARC[K comparable, V any] struct {
 	cleanup  *time.Ticker
 	stopOnce sync.Once
 	done     chan struct{}
+
+	// running GetOrLoad calls; flightMu is always taken before mu
+	flightMu sync.Mutex
+	flights  map[K]*flight[V]
 }
 
 // Options configures ARC cache behavior.
@@ -119,6 +123,7 @@ func NewWithOptions[K comparable, V any](opts Options[K, V]) *ARC[K, V] {
 		defaultTTL: opts.DefaultTTL,
 		onEvict:    opts.OnEvict,
 		done:       make(chan struct{}),
+		flights:    make(map[K]*flight[V]),
 	}
 
 	if opts.CleanupInterval > 0 {

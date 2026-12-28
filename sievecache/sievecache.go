@@ -1,7 +1,3 @@
-// Package sievecache implements the SIEVE cache eviction algorithm.
-//
-// Reference: "SIEVE is Simpler than LRU: an Efficient Turn-Key Eviction
-// Algorithm for Web Caches" (Zhang et al., NSDI 2024).
 package sievecache
 
 import (
@@ -32,6 +28,10 @@ type Cache[K comparable, V any] struct {
 	hand     *entry[K, V] // eviction hand, sweeps tail to head
 	maxItems int
 	onEvict  func(K, V)
+
+	// running GetOrLoad calls; flightMu is always taken before mu
+	flightMu sync.Mutex
+	flights  map[K]*flight[V]
 }
 
 // entry is a node in the queue. next points toward the tail (older), prev
@@ -56,6 +56,7 @@ func New[K comparable, V any](maxItems int) *Cache[K, V] {
 	return &Cache[K, V]{
 		items:    make(map[K]*entry[K, V], maxItems),
 		maxItems: maxItems,
+		flights:  make(map[K]*flight[V]),
 	}
 }
 

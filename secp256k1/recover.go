@@ -5,8 +5,7 @@ import "math/big"
 // SignRecoverable signs hash under priv and returns the canonical low-S
 // signature together with a recovery id in [0,3]. The recovery id lets a
 // verifier reconstruct the signing public key from the signature alone via
-// RecoverPubKey -- the mechanism behind Ethereum's ecrecover and Bitcoin
-// compact message signatures. hash is the message digest.
+// RecoverPubKey, as in Ethereum's ecrecover. hash is the message digest.
 func SignRecoverable(priv *PrivateKey, hash []byte) (r, s *big.Int, recoveryID int) {
 	return signWithRecovery(priv, hash)
 }
@@ -52,7 +51,6 @@ func RecoverPubKey(hash []byte, r, s *big.Int, recoveryID int) (*PublicKey, erro
 	e := hashToInt(hash)
 	rPoint := affineToJacobian(x, y)
 
-	// s*R
 	sR := scalarMult(rPoint, s)
 
 	// -e*G = (N-e)*G, reduced mod N

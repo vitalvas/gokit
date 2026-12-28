@@ -2,26 +2,21 @@ package xentropy
 
 import "math"
 
-// Shannon calculates the Shannon entropy of the input data in bits.
-// Shannon entropy measures the average amount of information (in bits)
-// produced by a stochastic source of data.
+// Shannon returns the Shannon entropy in bits, the average amount of
+// information per symbol: H(X) = -sum(P(x) * log2(P(x))).
 //
-// Formula: H(X) = -sum(P(x) * log2(P(x)))
-//
-// Returns a value between 0 (no entropy) and log2(n) where n is the
-// number of unique symbols. For byte data, maximum entropy is 8 bits.
+// The result is between 0 (no entropy) and log2(n) for n unique symbols, so at
+// most 8 for byte data.
 func Shannon(data []byte) float64 {
 	if len(data) == 0 {
 		return 0
 	}
 
-	// Count frequency of each byte
 	freq := make(map[byte]int, 256)
 	for _, b := range data {
 		freq[b]++
 	}
 
-	// Calculate entropy
 	var entropy float64
 	length := float64(len(data))
 
@@ -35,13 +30,9 @@ func Shannon(data []byte) float64 {
 	return entropy
 }
 
-// Normalized calculates the normalized Shannon entropy (0-1 scale).
-// This divides the Shannon entropy by the maximum possible entropy
-// for the given number of unique symbols.
-//
-// Returns:
-//   - 0: No entropy (all symbols are the same)
-//   - 1: Maximum entropy (perfectly random distribution)
+// Normalized divides the Shannon entropy by its maximum for the number of
+// unique symbols in data. The result is between 0 (all symbols are the same)
+// and 1 (uniform distribution).
 func Normalized(data []byte) float64 {
 	if len(data) == 0 {
 		return 0
@@ -49,13 +40,11 @@ func Normalized(data []byte) float64 {
 
 	entropy := Shannon(data)
 
-	// Count unique symbols
 	unique := make(map[byte]struct{}, 256)
 	for _, b := range data {
 		unique[b] = struct{}{}
 	}
 
-	// Maximum entropy is log2(unique symbols)
 	maxEntropy := math.Log2(float64(len(unique)))
 	if maxEntropy == 0 {
 		return 0
@@ -64,18 +53,14 @@ func Normalized(data []byte) float64 {
 	return entropy / maxEntropy
 }
 
-// Metric returns an entropy metric between 0-100.
-// This is a user-friendly representation where:
-//   - 0-25: Low entropy (predictable)
-//   - 25-50: Moderate entropy
-//   - 50-75: Good entropy
-//   - 75-100: Excellent entropy (highly random)
+// Metric scales Normalized to 0-100: below 25 is low, 25-50 moderate, 50-75
+// good, and above 75 excellent.
 func Metric(data []byte) float64 {
 	return Normalized(data) * 100
 }
 
-// IsRandom checks if data appears to be randomly generated.
-// Returns true if the normalized entropy is above the threshold (default 0.9).
+// IsRandom reports whether Normalized reaches threshold; zero or negative means
+// 0.9.
 func IsRandom(data []byte, threshold float64) bool {
 	if threshold <= 0 {
 		threshold = 0.9
