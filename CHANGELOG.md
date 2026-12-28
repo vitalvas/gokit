@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.48.0](https://github.com/vitalvas/gokit/compare/v0.47.0...v0.48.0) (2026-12-28)
+
+
+### Features
+
+* add GetOrLoad to arccache and sievecache, tidy package comments ([a8364eb](https://github.com/vitalvas/gokit/commit/a8364eb2364e349c7a98f9181704f58674e1002f))
+
 ## [0.47.0](https://github.com/vitalvas/gokit/compare/v0.46.0...v0.47.0) (2026-12-12)
 
 
