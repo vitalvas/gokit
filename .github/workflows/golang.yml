@@ -31,7 +31,7 @@ jobs:
         with:
           go-version-file: go.mod
       - name: golangci-lint
-        uses: golangci/golangci-lint-action@v9
+        uses: golangci/golangci-lint-action@v10
         with:
           args: --timeout=5m --output.text.path=lint-report.txt
       - name: golangci-lint output
